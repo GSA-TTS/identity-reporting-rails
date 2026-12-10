@@ -209,6 +209,31 @@ module Reporting
       count_identity_resolution_attribute_mismatch
       count_phone_number_record_check_failure
       count_temporary_technical_issues
+      count_pass_sum_onboarding
+      count_pass_sum_document_authentication
+      count_pass_sum_identity_resolution
+      count_pass_sum_address_verification
+      count_pass_sum_finalization
+      count_fraud_sum_onboarding
+      count_fraud_sum_document_authentication
+      count_fraud_sum_identity_resolution
+      count_fraud_sum_address_verification
+      count_fraud_sum_finalization
+      count_abandon_sum_onboarding
+      count_abandon_sum_document_authentication
+      count_abandon_sum_identity_resolution
+      count_abandon_sum_address_verification
+      count_abandon_sum_finalization
+      count_deadend_sum_onboarding
+      count_deadend_sum_document_authentication
+      count_deadend_sum_identity_resolution
+      count_deadend_sum_address_verification
+      count_deadend_sum_finalization
+      count_friction_sum_onboarding
+      count_friction_sum_document_authentication
+      count_friction_sum_identity_resolution
+      count_friction_sum_address_verification
+      count_friction_sum_finalization
     ].freeze
 
     FLOAT_DATA_FIELDS = %w[
