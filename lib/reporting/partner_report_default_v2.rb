@@ -234,6 +234,7 @@ module Reporting
       count_friction_sum_identity_resolution
       count_friction_sum_address_verification
       count_friction_sum_finalization
+      count_proofing_handoff_friction
     ].freeze
 
     FLOAT_DATA_FIELDS = %w[

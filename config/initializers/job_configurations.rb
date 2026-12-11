@@ -114,24 +114,83 @@ else
         cron: cron_1st_of_month_6am,
         args: -> { [Time.zone.now, 1, 'monthly'] },
       },
-      # Partner report v2 (default going forward, new column names)
-      partner_report_default_v2: {
+# Upload monthly data weekly to keep the active monthly count updated
+      # for the partner portal's weekly view. Refresh the previous two months
+      # as well to capture late-arriving outcomes and model corrections.
+      # The current-month report is month-to-date, not a completed month.
+      partner_report_default_v2_current_month: {
         class: 'Reports::PartnerReportDefault',
-        cron: cron_3rd_of_month_6am,
-        args: -> { [4.days.ago, 'v2'] },
+        cron: cron_weekly_wednesday_6am,
+        args: -> { [Time.zone.now, 'v2', { report_cadence: 'monthly' }] },
+      },
+      partner_report_default_v2_previous_month: {
+        class: 'Reports::PartnerReportDefault',
+        cron: cron_weekly_wednesday_6am,
+        args: -> {
+          [
+            Time.zone.today.beginning_of_month.months_ago(1) + 3.days,
+            'v2',
+            { report_cadence: 'monthly' },
+          ]
+        },
+      },
+      partner_report_default_v2_two_months_ago: {
+        class: 'Reports::PartnerReportDefault',
+        cron: cron_weekly_wednesday_6am,
+        args: -> {
+          [
+            Time.zone.today.beginning_of_month.months_ago(2) + 3.days ,
+            'v2',
+            { report_cadence: 'monthly' },
+          ]
+        },
       },
       # Wednesday minus four days selects Saturday of the previous Monday-Sunday week.
       # Wednesday allows approximately three days for Sunday's ingestion/modeling lag.
-      partner_report_default_v2_weekly: {
+      # Refresh the four most recent completed weeks.
+      partner_report_default_v2_weekly_latest: {
         class: 'Reports::PartnerReportDefault',
         cron: cron_weekly_wednesday_6am,
-        args: -> { [4.days.ago, 'v2', { report_cadence: 'weekly' }] },
+        args: -> {
+          [
+            Time.zone.today.beginning_of_week(:monday).weeks_ago(1),
+            'v2',
+            { report_cadence: 'weekly' },
+          ]
+        },
       },
-      # Partner report v1 (deprecating soon)
-      partner_report_default_v1: {
+      partner_report_default_v2_weekly_two_weeks_back: {
         class: 'Reports::PartnerReportDefault',
-        cron: cron_3rd_of_month_6am,
-        args: -> { [4.days.ago, 'v1'] },
+        cron: cron_weekly_wednesday_6am,
+        args: -> {
+          [
+            Time.zone.today.beginning_of_week(:monday).weeks_ago(2),
+            'v2',
+            { report_cadence: 'weekly' },
+          ]
+        },
+      },
+      partner_report_default_v2_weekly_three_weeks_back: {
+        class: 'Reports::PartnerReportDefault',
+        cron: cron_weekly_wednesday_6am,
+        args: -> {
+          [
+            Time.zone.today.beginning_of_week(:monday).weeks_ago(3),
+            'v2',
+            { report_cadence: 'weekly' },
+          ]
+        },
+      },
+      partner_report_default_v2_weekly_four_weeks_back: {
+        class: 'Reports::PartnerReportDefault',
+        cron: cron_weekly_wednesday_6am,
+        args: -> {
+          [
+            Time.zone.today.beginning_of_week(:monday).weeks_ago(4),
+            'v2',
+            { report_cadence: 'weekly' },
+          ]
+        },
       },
       # Idv Legacy Conversion Supplement Report to S3
       idv_legacy_conversion_supplement_report: {
