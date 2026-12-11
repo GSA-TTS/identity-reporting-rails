@@ -13,7 +13,6 @@ cron_1d_offset_430am = '30 4 * * *' # 4:30am UTC, staggered from other daily job
 cron_24h = '0 0 * * *'
 cron_24h_and_a_bit = '12 0 * * *' # 0000 UTC + 12 min, staggered from whatever else runs at 0000 UTC
 cron_1st_of_month_6am = '0 6 1 * *' # 6 AM UTC on the 1st of each month
-cron_3rd_of_month_6am = '0 6 3 * *' # 6 AM UTC on the 3rd of each month
 cron_weekly_monday_6am = '0 6 * * 1' # 6 AM UTC every Monday
 cron_weekly_wednesday_6am = '0 6 * * 3' # 6 AM UTC every Wednesday
 
@@ -114,7 +113,7 @@ else
         cron: cron_1st_of_month_6am,
         args: -> { [Time.zone.now, 1, 'monthly'] },
       },
-# Upload monthly data weekly to keep the active monthly count updated
+      # Upload monthly data weekly to keep the active monthly count updated
       # for the partner portal's weekly view. Refresh the previous two months
       # as well to capture late-arriving outcomes and model corrections.
       # The current-month report is month-to-date, not a completed month.
@@ -139,7 +138,7 @@ else
         cron: cron_weekly_wednesday_6am,
         args: -> {
           [
-            Time.zone.today.beginning_of_month.months_ago(2) + 3.days ,
+            Time.zone.today.beginning_of_month.months_ago(2) + 3.days,
             'v2',
             { report_cadence: 'monthly' },
           ]
