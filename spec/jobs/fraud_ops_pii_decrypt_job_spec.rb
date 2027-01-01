@@ -92,9 +92,8 @@ RSpec.describe FraudOpsPiiDecryptJob, type: :job do
 
       it 'processes in batches until no events remain' do
         # The loop breaks after first batch because encrypted_events.size (2) < batch_size (1000)
-        expect(job).to receive(:fetch_encrypted_events).with(limit: batch_size).and_return(
-          encrypted_events,
-        )
+        expect(job).to receive(:fetch_encrypted_events).with(limit: batch_size, after: nil).
+          and_return(encrypted_events)
         expect(job).to receive(:process_encrypted_events_bulk).once
 
         job.perform
@@ -103,7 +102,7 @@ RSpec.describe FraudOpsPiiDecryptJob, type: :job do
       it 'accepts custom batch_size parameter' do
         custom_batch_size = 500
         expect(job).to receive(:fetch_encrypted_events).
-          with(limit: custom_batch_size).and_return([])
+          with(limit: custom_batch_size, after: nil).and_return([])
 
         job.perform(batch_size: custom_batch_size)
       end
@@ -121,11 +120,32 @@ RSpec.describe FraudOpsPiiDecryptJob, type: :job do
 
       it 'continues processing until batch is incomplete' do
         # The loop breaks after partial_batch because partial_batch.size (1) < batch_size (1000)
-        expect(job).to receive(:fetch_encrypted_events).with(limit: batch_size).
-          and_return(full_batch, partial_batch)
+        expect(job).to receive(:fetch_encrypted_events).with(limit: batch_size, after: nil).
+          and_return(full_batch)
+        expect(job).to receive(:fetch_encrypted_events).
+          with(limit: batch_size, after: 'event_1').and_return(partial_batch)
         expect(job).to receive(:process_encrypted_events_bulk).twice
 
         job.perform
+      end
+    end
+
+    context 'when every event in a full batch fails to decrypt' do
+      let(:later_event) { { 'event_key' => 'event_3', 'message' => encrypted_message } }
+
+      before do
+        unprocessed = encrypted_events + [later_event]
+        allow(job).to receive(:fetch_encrypted_events) do |limit:, after:|
+          unprocessed.select { |event| after.nil? || event['event_key'] > after }.first(limit)
+        end
+        allow(job).to receive(:process_encrypted_events_bulk).and_return(0, 1)
+      end
+
+      it 'moves on to later events and finishes' do
+        Timeout.timeout(5) { job.perform(batch_size: 2) }
+
+        expect(job).to have_received(:process_encrypted_events_bulk).twice
+        expect(job).to have_received(:process_encrypted_events_bulk).with([later_event])
       end
     end
 
@@ -165,6 +185,14 @@ RSpec.describe FraudOpsPiiDecryptJob, type: :job do
 
       result = job.send(:fetch_encrypted_events, limit: limit)
       expect(result).to eq(encrypted_events)
+    end
+
+    it 'starts after the given event key' do
+      expect(mock_connection).to receive(:execute).
+        with(a_string_including("AND event_key > 'event_1' ORDER BY event_key LIMIT 1000")).
+        and_return(query_result)
+
+      job.send(:fetch_encrypted_events, limit: limit, after: 'event_1')
     end
 
     it 'sanitizes SQL with proper limit parameter' do
