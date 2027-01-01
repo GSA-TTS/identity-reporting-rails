@@ -1,0 +1,75 @@
+# Runs the same checks as the `lint` and `specs` jobs in .gitlab-ci.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_WITHOUT: deploy:development:doc:production
+  DOCKER_DB_HOST: localhost
+  # These are for the throwaway databases below, not secrets.
+  POSTGRES_DB: identity_reporting_rails_test
+  POSTGRES_USER: postgres_user
+  POSTGRES_PASSWORD: postgres_password
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - run: make lint
+
+  specs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_REGION: us-west-2
+      AWS_SECRET_ACCESS_KEY: test
+      COVERAGE: 'true'
+      RAILS_ENV: test
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_DB: identity_reporting_rails_test
+          POSTGRES_USER: postgres_user
+          POSTGRES_PASSWORD: postgres_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres_user"
+          --health-interval 2s
+          --health-retries 30
+      redis:
+        image: public.ecr.aws/docker/library/redis:7.0
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - name: Configure Redis
+        run: |
+          cat > config/application.yml <<'YAML'
+          test:
+            redis_url: 'redis://localhost:6379/0'
+          YAML
+      - run: bundle exec rake db:create db:migrate db:seed
+      - run: bundle exec rspec
