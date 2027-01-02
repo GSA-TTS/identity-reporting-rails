@@ -234,7 +234,7 @@ console can be reverted on the next tick. Make the change in the YAML.
 
 - **dbt service users are named after their schemas** (`marts`, `qa_marts`,
   `fraudops_marts`, `fraudops_qa_marts`), hardcoded in `dbt_user?` /
-  `dbt_user_schema?` (`redshift_sync.rb:454`). The
+  `dbt_user_schema?` (`redshift_sync.rb:484`). The
   `ALTER DEFAULT PRIVILEGES FOR USER <schema> IN SCHEMA <schema>` statements
   depend on that name equality; renaming one without the other silently drops
   the default-privileges grant.
@@ -262,7 +262,7 @@ console can be reverted on the next tick. Make the change in the YAML.
   `lib/identity_config.rb:80`). `RedshiftSyncJob` and `RedshiftMaskingJob` are
   `queue_as :admin` because they need the superuser.
 - Config-shape guard specs go in the `redshift_config.yaml validation` block of
-  `spec/services/redshift_sync_spec.rb:1442`, which loads the real YAML rather
+  `spec/services/redshift_sync_spec.rb:1693`, which loads the real YAML rather
   than a fixture — add invariants there, not to a new spec file.
 
 Gotchas:
@@ -288,16 +288,17 @@ surface with care; you do not need to treat every file in the repo as sensitive.
   `config/application.yml`, or `config/credentials.yml.enc` contents.
 - When working on PII-handling code (`pii_retention.yml`, `PiiRowCheckerJob`,
   masking jobs, decryption UDFs), do not log or expose decrypted PII.
-- `make brakeman` and `bundle exec bundler-audit` run as part of CI; keep them
-  passing.
+- `make brakeman` runs in CI as part of `make lint`; keep it passing. Run
+  `make audit` to check gems for known vulnerabilities.
 
 See `docs/SECURITY.md` for full guidance.
 
 ## Git, GitLab & Pull Requests
 
 This project is hosted on a self-hosted GitLab instance
-(`git@gitlab.login.gov:lg/identity-reporting-rails.git`), **not** GitHub. The
-`gh` CLI does not work here — use the GitLab CLI (`glab`) instead.
+(`git@gitlab.login.gov:lg/identity-reporting-rails.git`). GitHub
+(`GSA-TTS/identity-reporting-rails`) is a public copy, and merges happen in
+GitLab — use the GitLab CLI (`glab`), not `gh`, for merge requests.
 
 **Only commit, push, or open MRs/PRs when explicitly asked.** This applies to
 any `glab` command that creates, closes, merges, or calls the API directly
@@ -308,10 +309,11 @@ any `glab` command that creates, closes, merges, or calls the API directly
 
 See `CONTRIBUTING.md` for full details.
 
-- Write commit summaries in the imperative ("Fix bug", not "Fixed bug").
-- Include the GitLab issue ID in the title when applicable
-  (e.g. "LG-1234 Add the stuff to the thing").
-- In the body, explain **why** the change is needed, then **how**.
+- Commit and MR titles use a Conventional Commits header, e.g.
+  `fix(fraudops): preserve success=false instead of coercing to NULL`.
+- Put the GitLab issue ID in the branch name and link the issue in the MR, not
+  in the title.
+- In the MR description, explain **why** the change is needed, then **how**.
 - Keep merge requests small and focused on a single topic.
 - A new MR uses the template at `.gitlab/merge_request_templates/Default.md`.
 
