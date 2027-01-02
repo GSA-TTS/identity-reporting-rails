@@ -1,7 +1,4 @@
 class IdentityConfig
-  GIT_SHA = `git rev-parse --short=8 HEAD`.chomp
-  GIT_TAG = `git tag --points-at HEAD`.chomp.split("\n").first
-  GIT_BRANCH = `git rev-parse --abbrev-ref HEAD`.chomp
   REPO_PATHS = {
     etl_config: '/etc/login.gov/repos/identity-devops-private',
     identity_devops: '/etc/login.gov/repos/identity-devops',
@@ -60,7 +57,6 @@ class IdentityConfig
     config.add(:idp_zero_etl_enabled, type: :boolean)
     config.add(:quicksight_multi_account_allowlist, type: :json)
     config.add(:quicksight_sync_enabled, type: :boolean)
-    config.add(:rack_mini_profiler, type: :boolean)
     config.add(:redis_pool_size, type: :integer)
     config.add(:redis_url, type: :string)
     config.add(:redshift_database_name, type: :string)
@@ -68,7 +64,6 @@ class IdentityConfig
     config.add(:redshift_host, type: :string)
     config.add(:report_timeout, type: :integer)
     config.add(:s3_report_bucket_prefix, type: :string)
-    config.add(:s3_report_public_bucket_prefix, type: :string)
     config.add(:unload_line_count_threshold, type: :integer)
     config.add(:verification_funnel_s3_report_configs, type: :json)
 
