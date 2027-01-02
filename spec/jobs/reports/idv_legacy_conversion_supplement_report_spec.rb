@@ -19,7 +19,8 @@ RSpec.describe Reports::IdvLegacyConversionSupplementReport do
 
   describe '.transaction_with_timeout' do
     it 'runs the block against the data warehouse outside the test environment' do
-      result = described_class.transaction_with_timeout('production'.inquiry) do
+      env = ActiveSupport::StringInquirer.new('production')
+      result = described_class.transaction_with_timeout(env) do
         DataWarehouseApplicationRecord.connection.select_value('SELECT 1')
       end
 
