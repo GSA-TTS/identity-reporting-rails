@@ -4,7 +4,7 @@ git_source(:github) { |repo_name| "https://github.com/#{repo_name}.git" }
 ruby "~> #{File.read(File.join(__dir__, '.ruby-version')).strip}"
 gem 'activerecord-redshift-adapter'
 gem 'aws-sdk-quicksight'
-gem 'rails', '~> 8.1.3'
+gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 gem 'bootsnap', '~> 1.0', require: false
 gem 'csv'
 gem 'faker'
@@ -12,9 +12,9 @@ gem 'good_job', '~> 4.0'
 gem 'identity-hostdata', github: '18F/identity-hostdata', tag: 'v4.4.2'
 gem 'identity-logging', github: '18F/identity-logging', tag: 'v0.1.1'
 gem 'identity_validations', github: '18F/identity-validations', tag: 'v0.7.2'
-gem 'puma', '~> 6.0'
+gem 'puma', '~> 7.2'
 gem 'pg', '1.5.9' # Pinned to maintain redshift compatiblity < pgsql 10
-gem 'rack', '~> 3.1.12'
+gem 'rack', '~> 3.1.24'
 gem 'redacted_struct'
 gem 'tzinfo-data', platforms: %i[ windows jruby ]
 gem 'caxlsx', require: false
@@ -34,7 +34,7 @@ group :development, :test do
   gem 'bullet'
   gem 'knapsack'
   gem 'listen'
-  gem 'nokogiri', '~> 1.18.0'
+  gem 'nokogiri', '~> 1.19'
   gem 'pg_query', '~> 6.1.0', require: false
   gem 'pry-byebug'
   gem 'pry-doc', '>= 1.5.0'
